@@ -26,8 +26,13 @@ internal static class Program
         if (Cli.IsCliInvocation(args))
             return RunCli(args);
 
+        // Check GitHub for a newer version in the background; it installs after the app closes.
+        BackgroundUpdate.Start(AboutDialog.RepoUrl);
+
         ApplicationConfiguration.Initialize();
         Application.Run(new MainForm(args.Length == 1 ? args[0] : null));
+
+        BackgroundUpdate.ApplyOnExit();
         return 0;
     }
 

@@ -21,7 +21,7 @@
 
 The installer isn't code-signed, so Windows may warn you about it. To continue, choose **More info → Run anyway**.
 
-To get a newer version later, click the ⓘ button and choose **Check for updates**. To remove the app, use **Settings → Apps → Installed apps** in Windows.
+The app checks for a newer version each time it starts, downloads it in the background and installs it when you close the app. To update right away, click the ⓘ button and choose **Check for updates**. To remove the app, use **Settings → Apps → Installed apps** in Windows.
 
 ## Using it
 
@@ -67,7 +67,7 @@ The installer puts the program in `%LOCALAPPDATA%\TextEncoding\current\TextEncod
 - **How detection works:** a BOM settles it. Without one, the NUL-byte pattern of UTF-16, then plain ASCII, then strictly valid UTF-8. Anything else is assumed to be the PC's ANSI code page (Windows-1252 on Danish, Swedish and German Windows) and shown with *Low* confidence.
 - **Big files are fine.** Nothing reads a whole file into memory, so a 236 MB file converts in about 40 MB.
 - **Converting a file onto itself is safe.** The result goes to a temporary file first and replaces the target only when the whole conversion succeeded.
-- **Nothing leaves the PC**, except when you choose **Check for updates**, which asks GitHub for the latest release.
+- **Nothing leaves the PC**, except the update check when the app starts (and **Check for updates**), which asks GitHub for the latest release.
 
 ## Credits
 
@@ -134,7 +134,7 @@ TestFileGenerator.Generate("samples", "sample", TestFileGenerator.SampleText, Te
 
 Every push to `main` runs the tests, builds the app on GitHub Actions and publishes a new release, one patch version higher than the last (`.github/workflows/release.yml`). To push without releasing, add `[skip ci]` to the commit message. You can also start a release by hand from the repository's Actions tab, or run `src\TextEncoding\BuildRelease.ps1` locally. Add `-LocalOnly` to build without uploading.
 
-The repository must stay public, because **Check for updates** reads its releases without logging in.
+The repository must stay public, because the update check reads its releases without logging in.
 
 ## License & Authorship
 
