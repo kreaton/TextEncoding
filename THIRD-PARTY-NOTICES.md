@@ -38,9 +38,10 @@ Used to build, test or draw the logo only; not part of the shipped application.
 |---|---|---|
 | `art/icon.svg`, `art/icon.png`, `art/icon.ico` | Drawn in code by Claude (Anthropic) with `art/make-icon.cs`, under the author's direction; not made with an image-generation AI. The ß is the glyph outline from Cascadia Code. | MIT (as part of this project); the glyph outline is from a font under the SIL Open Font License 1.1, which allows its use in artwork |
 | `testdata/*.txt` | Text samples written for this project by the author and Claude | MIT (as part of this project) |
+| `src/TextEncoding/Assets/bmc-button.png` | Buy Me a Coffee's official yellow button from their brand assets, resized by the author to 256 × 72 px; links to the author's own Buy Me a Coffee page | Buy Me a Coffee brand asset, used as they provide it for creators' links; not covered by this project's MIT License |
 
 The app ships no audio or video.
 
 ## Trademarks
 
-Microsoft, Windows, .NET and other Microsoft product names are trademarks of the Microsoft group of companies. All other product names, logos and brands mentioned in this repository are the property of their respective owners. They are used only to identify the services and tools this project works with, and their use does not imply endorsement.
+Microsoft, Windows, .NET and other Microsoft product names are trademarks of the Microsoft group of companies. All other product names, logos and brands mentioned in this repository are the property of their respective owners. They are used only to identify the services and tools this project works with, and their use does not imply endorsement. Buy Me a Coffee and its cup logo are trademarks of Buy Me a Coffee.

@@ -8,6 +8,8 @@ namespace TextEncoding;
 internal sealed class AboutDialog : Form
 {
     public const string RepoUrl = "https://github.com/kreaton/TextEncoding";
+    private const string AuthorUrl = "https://github.com/kreaton";
+    private const string BuyMeACoffeeUrl = "https://www.buymeacoffee.com/phejndorf";
 
     private readonly UpdateManager _updateManager = new(new GithubSource(RepoUrl, accessToken: null, prerelease: false));
     private readonly Button _btnUpdate = new();
@@ -62,11 +64,27 @@ internal sealed class AboutDialog : Form
             "Made by Per Hejndorf, with Claude (Anthropic).\n" +
             "Installs and updates by Velopack (MIT).\n" +
             "The ß in the logo is from Cascadia Code (SIL Open Font License 1.1).", null, top: 10));
-        text.Controls.Add(Line(BuildInfo.Copyright, null, top: 10));
+        var copyright = new LinkLabel { Text = BuildInfo.Copyright, AutoSize = true, Margin = new Padding(0, 10, 0, 0) };
+        copyright.LinkClicked += (_, _) => OpenUrl(AuthorUrl);
+        text.Controls.Add(copyright);
 
         var link = new LinkLabel { Text = RepoUrl, AutoSize = true, Margin = new Padding(0, 10, 0, 0) };
-        link.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(RepoUrl) { UseShellExecute = true });
+        link.LinkClicked += (_, _) => OpenUrl(RepoUrl);
         text.Controls.Add(link);
+
+        // Buy Me a Coffee's own button, at the height their embed code uses for the small one.
+        var coffee = new PictureBox
+        {
+            Image = LoadCoffeeButton(),
+            SizeMode = PictureBoxSizeMode.Zoom,
+            Size = new Size(128, 36),
+            Cursor = Cursors.Hand,
+            Margin = new Padding(0, 12, 0, 0),
+            AccessibleName = "Buy me a coffee",
+        };
+        new ToolTip().SetToolTip(coffee, "buymeacoffee.com/phejndorf");
+        coffee.Click += (_, _) => OpenUrl(BuyMeACoffeeUrl);
+        text.Controls.Add(coffee);
 
         _lblUpdate.AutoSize = true;
         _lblUpdate.MaximumSize = new Size(420, 0);
@@ -98,6 +116,28 @@ internal sealed class AboutDialog : Form
 
         ResumeLayout(false);
         PerformLayout();
+    }
+
+    private static void OpenUrl(string url)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // No browser registered; nothing more to do.
+        }
+    }
+
+    private static Image? LoadCoffeeButton()
+    {
+        using var stream = typeof(AboutDialog).Assembly.GetManifestResourceStream("TextEncoding.bmc-button.png");
+        if (stream is null)
+            return null;
+        // Copy out of the stream, which Image.FromStream would otherwise need to keep open.
+        using var loaded = Image.FromStream(stream);
+        return new Bitmap(loaded);
     }
 
     private static Label Line(string text, Color? color, int top = 0) => new()

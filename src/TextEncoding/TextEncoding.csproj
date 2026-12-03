@@ -22,6 +22,7 @@
   <ItemGroup>
     <!-- Also embedded so the windows get every size of the icon, not just the 32 px one Windows extracts. -->
     <EmbeddedResource Include="..\..\art\icon.ico" LogicalName="TextEncoding.icon.ico" />
+    <EmbeddedResource Include="Assets\bmc-button.png" LogicalName="TextEncoding.bmc-button.png" />
   </ItemGroup>
 
   <ItemGroup>
