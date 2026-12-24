@@ -21,18 +21,22 @@ internal static class Program
     {
         // Must be the first thing to run: handles Velopack's install/update/uninstall hooks
         // (which arrive as --veloapp-* arguments) and may exit the process. Don't swallow exceptions here.
-        VelopackApp.Build().Run();
+        // It installs an update that was downloaded earlier, but not while another copy is open: that would close it.
+        // Not in command-line mode either: installing restarts the app, and the output would be lost.
+        VelopackApp.Build()
+            .SetAutoApplyOnStartup(!Cli.IsCliInvocation(args) && !Updater.IsAnotherCopyRunning())
+            .Run();
 
         if (Cli.IsCliInvocation(args))
             return RunCli(args);
 
         // Check GitHub for a newer version in the background; it installs after the app closes.
-        BackgroundUpdate.Start(AboutDialog.RepoUrl);
+        Updater.Start(AboutDialog.RepoUrl);
 
         ApplicationConfiguration.Initialize();
         Application.Run(new MainForm(args.Length == 1 ? args[0] : null));
 
-        BackgroundUpdate.ApplyOnExit();
+        Updater.InstallOnExit();
         return 0;
     }
 

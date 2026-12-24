@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using Velopack;
-using Velopack.Sources;
 
 namespace TextEncoding;
 
@@ -11,7 +9,6 @@ internal sealed class AboutDialog : Form
     private const string AuthorUrl = "https://github.com/kreaton";
     private const string BuyMeACoffeeUrl = "https://www.buymeacoffee.com/phejndorf";
 
-    private readonly UpdateManager _updateManager = new(new GithubSource(RepoUrl, accessToken: null, prerelease: false));
     private readonly Button _btnUpdate = new();
     private readonly Label _lblUpdate = new();
 
@@ -149,41 +146,45 @@ internal sealed class AboutDialog : Form
         Margin = new Padding(0, top, 0, 0),
     };
 
-    /// <summary>Asks GitHub for a newer release and, if the user agrees, installs it and restarts.</summary>
+    /// <summary>Downloads a newer version from GitHub, if there is one, and offers to install it now.</summary>
     private async Task CheckForUpdatesAsync()
     {
-        if (!_updateManager.IsInstalled)
+        if (!Updater.IsAvailable)
         {
             _lblUpdate.Text = "Updates are only available in the installed app (from the Setup.exe on GitHub).";
             return;
         }
 
+        // This dialog can be closed while it waits for GitHub, so it holds on to the main form.
+        var mainForm = Owner!;
         _btnUpdate.Enabled = false;
         UseWaitCursor = true;
         _lblUpdate.Text = "Checking for updates…";
         try
         {
-            var update = await _updateManager.CheckForUpdatesAsync();
+            var update = await Updater.DownloadLatestAsync();
+            if (IsDisposed)
+                return; // closed in the meantime; the update installs when the app closes
             if (update is null)
             {
                 _lblUpdate.Text = $"You have the latest version ({BuildInfo.Version}).";
                 return;
             }
 
-            var version = update.TargetFullRelease.Version;
-            var answer = MessageBox.Show(this,
-                $"Version {version} is available (you have {BuildInfo.Version}).\n\nDownload and install it now? " +
-                "TextEncoding restarts afterwards.",
-                "Update available", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (answer != DialogResult.Yes)
+            if (Updater.IsAnotherCopyRunning())
             {
-                _lblUpdate.Text = $"Version {version} is available.";
+                _lblUpdate.Text = $"Version {update.Version} is ready. It installs when you close all open copies of TextEncoding.";
                 return;
             }
 
-            _lblUpdate.Text = $"Downloading version {version}…";
-            await _updateManager.DownloadUpdatesAsync(update);
-            _updateManager.ApplyUpdatesAndRestart(update);
+            _lblUpdate.Text = $"Version {update.Version} is ready. It installs when you close TextEncoding.";
+            var answer = MessageBox.Show(this,
+                $"Version {update.Version} is ready (you have {BuildInfo.Version}). Do you want to restart TextEncoding and install it now?\n\n" +
+                "If you choose No, it installs when you close TextEncoding.",
+                "Update available", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            // Windows Forms also reports Yes when the app closes while the question is open
+            if (answer == DialogResult.Yes && !mainForm.IsDisposed)
+                Updater.CloseAndInstall(mainForm);
         }
         catch (Exception ex)
         {
